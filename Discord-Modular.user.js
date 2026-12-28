@@ -357,3 +357,92 @@
 
   window.addEventListener("discord-modular:ready", start, { once: true });
 })();
+
+
+// v0.6.0 native Discord integration patch
+(() => {
+  "use strict";
+  const style=document.getElementById("discord-modular-styles");
+  if(style) style.textContent += "\n/* Native Discord layout integration */\nhtml[data-discord-modular=\"on\"] [data-list-id=\"guildsnav\"]{padding-top:8px}\nhtml[data-discord-modular=\"on\"] [data-list-id=\"guildsnav\"] [role=\"button\"],html[data-discord-modular=\"on\"] [data-list-id=\"guildsnav\"] a{border-radius:16px!important;transition:border-radius .16s ease,background .16s ease,transform .16s ease}\nhtml[data-discord-modular=\"on\"] [data-list-id=\"guildsnav\"] .dm-server-active{border-radius:12px!important;outline:2px solid color-mix(in srgb,var(--dm-accent),transparent 22%);outline-offset:2px}\nhtml[data-discord-modular=\"on\"] [class*=\"sidebar_\"]{border-right:1px solid rgba(190,166,255,.10)}\nhtml[data-discord-modular=\"on\"] [class*=\"chatContent_\"]{background:radial-gradient(ellipse at 50% -24%,rgba(115,82,177,.10),transparent 58%)}\nhtml[data-discord-modular=\"on\"] [class*=\"membersWrap_\"]{border-left:1px solid rgba(190,166,255,.10)}\nhtml[data-discord-modular=\"on\"] main [class*=\"title_\"],html[data-discord-modular=\"on\"] main [class*=\"toolbar_\"]{background:rgba(22,18,32,.28);backdrop-filter:blur(12px)}\nhtml[data-discord-modular=\"on\"] [data-list-id=\"chat-messages\"]{scroll-behavior:smooth}\nhtml[data-discord-modular=\"on\"] [data-list-item-id^=\"chat-messages\"]{border-radius:8px;transition:background .12s ease}\nhtml[data-discord-modular=\"on\"] [data-list-item-id^=\"chat-messages\"]:hover{background:rgba(166,139,226,.045)}\nhtml[data-discord-modular=\"on\"] [role=\"textbox\"]{border-radius:12px}\nhtml[data-discord-modular=\"on\"] [class*=\"form_\"] [class*=\"channelTextArea_\"]{border:1px solid rgba(190,166,255,.13);border-radius:14px}\nhtml[data-discord-modular=\"on\"] [class*=\"membersWrap_\"] [class*=\"member_\"]{border-radius:8px;transition:background .12s ease}\nhtml[data-discord-modular=\"on\"] [class*=\"membersWrap_\"] [class*=\"member_\"]:hover{background:rgba(166,139,226,.08)}\nhtml[data-dm-density=\"compact\"] [class*=\"sidebar_\"] [class*=\"containerDefault_\"]{padding-top:1px;padding-bottom:1px}\nhtml[data-dm-density=\"compact\"] [data-list-item-id^=\"chat-messages\"]{padding-top:2px;padding-bottom:2px}\nhtml[data-dm-density=\"compact\"] [class*=\"membersWrap_\"] [class*=\"member_\"]{min-height:34px}\n#dm-interface,#dm-workspace-header{display:none!important}\n#dm-quick-switcher,#dm-quick-switcher *{box-sizing:border-box}\n#dm-quick-switcher{position:fixed;inset:0;z-index:1000001;font:14px/1.4 Inter,ui-sans-serif,system-ui,sans-serif;color:#f4efff}\n#dm-quick-switcher .dmqs-backdrop{position:absolute;inset:0;background:rgba(5,4,10,.72);backdrop-filter:blur(7px)}\n#dm-quick-switcher .dmqs-dialog{position:relative;width:min(620px,calc(100vw - 28px));max-height:min(70vh,620px);margin:12vh auto 0;padding:16px;border:1px solid var(--dm-border);border-radius:18px;background:var(--dm-surface);box-shadow:var(--dm-shadow);display:flex;flex-direction:column}\n#dm-quick-switcher .dmqs-top{display:flex;justify-content:space-between;align-items:center;color:var(--dm-accent);font-size:10px;font-weight:800;letter-spacing:.14em}\n#dm-quick-switcher kbd{padding:3px 7px;border:1px solid var(--dm-border);border-radius:6px;color:var(--dm-muted)}\n#dm-quick-switcher .dmqs-input{width:100%;margin:13px 0 8px;padding:13px 14px;border:1px solid var(--dm-border);border-radius:11px;outline:none;background:rgba(0,0,0,.2);color:#fff;font:inherit}\n#dm-quick-switcher .dmqs-input:focus{border-color:var(--dm-accent)}\n#dm-quick-switcher .dmqs-count{padding:3px 4px;color:var(--dm-muted);font-size:10px}\n#dm-quick-switcher .dmqs-results{overflow:auto;display:grid;gap:3px}\n#dm-quick-switcher .dmqs-result{padding:10px 12px;border:0;border-radius:8px;text-align:left;background:transparent;color:#e9e2f7;font:inherit;cursor:pointer}\n#dm-quick-switcher .dmqs-result:hover,#dm-quick-switcher .dmqs-result[data-selected=\"true\"]{background:color-mix(in srgb,var(--dm-accent),transparent 82%);color:#fff}\n#dm-quick-switcher .dmqs-empty{padding:20px;text-align:center;color:var(--dm-muted)}\n#dm-quick-switcher footer{display:flex;justify-content:space-between;padding:11px 3px 0;color:var(--dm-muted);font-size:10px}\n@media(max-width:600px){#dm-quick-switcher .dmqs-dialog{margin:7vh auto 0}}\n";
+  const clean=()=>{document.getElementById("dm-interface")?.remove();document.getElementById("dm-workspace-header")?.remove();};
+  clean();
+  new MutationObserver(clean).observe(document.body,{childList:true,subtree:true});
+})();
+
+(() => {
+  "use strict";
+  const ID="dm-quick-switcher";
+  let selected=0, entries=[];
+  const labelOf=node=>(
+    node.getAttribute("aria-label")||node.getAttribute("data-dnd-name")||
+    node.getAttribute("title")||node.querySelector("[class*='name']")?.textContent||
+    node.textContent||""
+  ).replace(/\\s+/g," ").trim();
+  function collect(){
+    const selectors=[
+      '[data-list-id="guildsnav"] [role="button"]','[data-list-id="guildsnav"] a',
+      '[class*="sidebar_"] [role="button"]','[class*="sidebar_"] a',
+      '[aria-label*="Channels"] [role="button"]','[aria-label*="Channels"] a'
+    ];
+    const seen=new Set();
+    return selectors.flatMap(s=>[...document.querySelectorAll(s)]).filter(n=>{
+      if(n.closest("#"+ID)||!n.getClientRects().length)return false;
+      const label=labelOf(n);
+      if(!label||label.length>100||seen.has(n))return false;
+      seen.add(n);return true;
+    }).map(node=>({node,label:labelOf(node)})).slice(0,180);
+  }
+  function close(){document.getElementById(ID)?.remove();document.removeEventListener("keydown",onKey,true);}
+  function render(query=""){
+    const root=document.getElementById(ID); if(!root)return;
+    const q=query.toLowerCase();
+    const filtered=entries.filter(e=>e.label.toLowerCase().includes(q)).slice(0,30);
+    selected=Math.min(selected,Math.max(0,filtered.length-1));
+    const list=root.querySelector(".dmqs-results");
+    list.replaceChildren();
+    filtered.forEach((entry,index)=>{
+      const button=document.createElement("button");
+      button.type="button";button.className="dmqs-result";
+      button.dataset.selected=String(index===selected);
+      button.textContent=entry.label;
+      button.addEventListener("click",()=>{entry.node.click();close();});
+      list.append(button);
+    });
+    root.querySelector(".dmqs-empty").hidden=filtered.length>0;
+    root.querySelector(".dmqs-count").textContent=filtered.length+" results";
+  }
+  function open(){
+    if(!window.__DISCORD_MODULAR__?.settings.enabled||document.getElementById(ID))return;
+    entries=collect();selected=0;
+    const root=document.createElement("div");root.id=ID;
+    root.innerHTML='<div class="dmqs-backdrop"></div><section class="dmqs-dialog" role="dialog" aria-modal="true" aria-label="Quick switcher"><div class="dmqs-top"><span>QUICK SWITCHER</span><kbd>ESC</kbd></div><input class="dmqs-input" type="text" autocomplete="off" placeholder="Jump to a server or channel…"><div class="dmqs-count"></div><div class="dmqs-results"></div><div class="dmqs-empty" hidden>No matching visible destinations</div><footer>↑ ↓ to navigate <span>ENTER to open</span></footer></section>';
+    document.body.append(root);
+    root.querySelector(".dmqs-backdrop").addEventListener("click",close);
+    const input=root.querySelector("input");
+    input.addEventListener("input",()=>{selected=0;render(input.value);});
+    input.addEventListener("keydown",e=>{
+      const q=input.value.toLowerCase(), filtered=entries.filter(x=>x.label.toLowerCase().includes(q)).slice(0,30);
+      if(e.key==="ArrowDown"){e.preventDefault();selected=Math.min(selected+1,filtered.length-1);render(input.value);}
+      if(e.key==="ArrowUp"){e.preventDefault();selected=Math.max(0,selected-1);render(input.value);}
+      if(e.key==="Enter"){e.preventDefault();filtered[selected]?.node.click();close();}
+      if(e.key==="Escape"){e.preventDefault();close();}
+    });
+    document.addEventListener("keydown",onKey,true);
+    render();input.focus();
+  }
+  function onKey(e){
+    if(e.key==="Escape"){close();return;}
+    if((e.ctrlKey||e.metaKey)&&e.shiftKey&&e.key.toLowerCase()==="k"){
+      e.preventDefault();e.stopPropagation();close();return;
+    }
+  }
+  function start(){
+    window.addEventListener("keydown",e=>{
+      if((e.ctrlKey||e.metaKey)&&e.shiftKey&&e.key.toLowerCase()==="k"){
+        e.preventDefault();open();
+      }
+    });
+    window.addEventListener("discord-modular:settings",e=>{if(!e.detail?.enabled)close();});
+  }
+  window.addEventListener("discord-modular:ready",start,{once:true});
+})();
