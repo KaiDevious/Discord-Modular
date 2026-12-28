@@ -69,9 +69,8 @@
         document.documentElement.classList.remove(STYLE_CLASS);
         document.querySelectorAll(".dm-server-active").forEach(node => node.classList.remove("dm-server-active"));
         document.querySelectorAll("[data-dm-members-toggle]").forEach(node => node.remove());
-        observer.disconnect();
       }
-    }, { once: true });
+    });
   }
 
   window.addEventListener("discord-modular:ready", start, { once: true });
