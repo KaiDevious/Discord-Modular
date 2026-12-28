@@ -23,3 +23,10 @@
 - Added responsive header behavior for narrow screens.
 - Kept the native message list, composer, and controls intact.
 - Uses semantic DOM landmarks and observes route/layout changes.
+
+## 0.4.0 — Server experience
+
+- Added visual polish to Discord's existing server navigation.
+- Added active-server highlighting when Discord exposes a recognizable selected state.
+- Added a workspace-header toggle for the native member list.
+- Kept native server navigation and member controls; no private API access.
