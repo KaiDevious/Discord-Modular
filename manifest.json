@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Discord Modular",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "A modular, customizable overhaul for Discord on the web.",
   "permissions": [
     "storage"
@@ -21,11 +21,13 @@
       "js": [
         "core/modular.js",
         "interface/dock.js",
-        "interface/overhaul.js"
+        "interface/overhaul.js",
+        "interface/workspace.js"
       ],
       "css": [
         "themes/base.css",
-        "themes/overhaul.css"
+        "themes/overhaul.css",
+        "themes/workspace.css"
       ],
       "run_at": "document_idle"
     }
