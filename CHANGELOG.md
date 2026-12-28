@@ -7,3 +7,11 @@
 - Added persistent local settings.
 - Added a toggleable custom control dock on Discord Web.
 - Added the initial custom design tokens and popup settings.
+
+## 0.2.0 — Interface overhaul, first pass
+
+- Added a custom floating navigation rail.
+- Added shortcut buttons for Messages, Friends, Nitro, Shop, and Settings.
+- Shortcuts locate and activate matching visible Discord controls; they do not call private APIs.
+- Added responsive styling, visual feedback, and reduced-motion support.
+- Kept Discord's native interface available as a fallback.
