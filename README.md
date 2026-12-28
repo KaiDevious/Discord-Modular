@@ -2,7 +2,7 @@
 
 A browser extension that gives Discord Web a fully customizable, modular interface.
 
-## Current release: 0.3.0
+## Current release: 0.4.0
 
 This first milestone establishes the Manifest V3 extension foundation:
 
@@ -16,6 +16,8 @@ This first milestone establishes the Manifest V3 extension foundation:
 - Chat workspace header with current channel title when available
 - Subtle message-list and composer styling using semantic selectors
 - Native Discord message controls and composer remain intact
+- Server navigation polish with active-server highlighting when identifiable
+- Member-list visibility toggle in the workspace header
 - No access to Discord authentication tokens or message contents
 
 ## Install for development
