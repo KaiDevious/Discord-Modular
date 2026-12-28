@@ -15,3 +15,11 @@
 - Shortcuts locate and activate matching visible Discord controls; they do not call private APIs.
 - Added responsive styling, visual feedback, and reduced-motion support.
 - Kept Discord's native interface available as a fallback.
+
+## 0.3.0 — Chat workspace
+
+- Added a contextual workspace header to the main Discord content area.
+- Added subtle message-list hover and scroll styling.
+- Added responsive header behavior for narrow screens.
+- Kept the native message list, composer, and controls intact.
+- Uses semantic DOM landmarks and observes route/layout changes.
