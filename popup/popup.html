@@ -8,10 +8,17 @@
 </head>
 <body>
   <main>
-    <div class="brand"><span class="mark">M</span><div><strong>Discord Modular</strong><small>CONTROL CENTER · 0.1.0</small></div></div>
+    <div class="brand"><span class="mark">M</span><div><strong>Discord Modular</strong><small>THEME STUDIO · 0.5.0</small></div></div>
     <p class="intro">Shape your Discord experience.</p>
     <label class="toggle"><span><strong>Enable Modular</strong><small>Run the interface layer on Discord Web</small></span><input id="enabled" type="checkbox"></label>
     <label class="toggle"><span><strong>Floating control</strong><small>Show the Modular dock</small></span><input id="dockEnabled" type="checkbox"></label>
+    <section class="studio">
+      <h2>Appearance</h2>
+      <label class="field"><span>Accent color</span><input id="accent" type="color"></label>
+      <label class="field"><span>Background</span><select id="background"><option value="violet">Violet glass</option><option value="midnight">Midnight</option><option value="plum">Deep plum</option></select></label>
+      <label class="field"><span>Layout density</span><select id="density"><option value="comfortable">Comfortable</option><option value="compact">Compact</option></select></label>
+      <p id="saved" role="status">Settings save automatically.</p>
+    </section>
     <button id="openDiscord">Open Discord</button>
     <footer>Independent modules. One experience.</footer>
   </main>
