@@ -1,0 +1,23 @@
+/* Native member panel remains available; no replacement panel is injected. */
+html[data-discord-modular="on"] [class*="membersWrap_"] [class*="member_"] {
+  border-radius:8px;transition:background .12s ease;
+}
+html[data-discord-modular="on"] [class*="membersWrap_"] [class*="member_"]:hover {
+  background:rgba(166,139,226,.08);
+}
+html[data-dm-density="compact"] [class*="membersWrap_"] [class*="member_"] { min-height:34px; }
+#dm-quick-switcher,#dm-quick-switcher *{box-sizing:border-box}
+#dm-quick-switcher{position:fixed;inset:0;z-index:1000001;font:14px/1.4 Inter,ui-sans-serif,system-ui,sans-serif;color:#f4efff}
+#dm-quick-switcher .dmqs-backdrop{position:absolute;inset:0;background:rgba(5,4,10,.72);backdrop-filter:blur(7px)}
+#dm-quick-switcher .dmqs-dialog{position:relative;width:min(620px,calc(100vw - 28px));max-height:min(70vh,620px);margin:12vh auto 0;padding:16px;border:1px solid var(--dm-border);border-radius:18px;background:var(--dm-surface);box-shadow:var(--dm-shadow);display:flex;flex-direction:column}
+#dm-quick-switcher .dmqs-top{display:flex;justify-content:space-between;align-items:center;color:var(--dm-accent);font-size:10px;font-weight:800;letter-spacing:.14em}
+#dm-quick-switcher kbd{padding:3px 7px;border:1px solid var(--dm-border);border-radius:6px;color:var(--dm-muted)}
+#dm-quick-switcher .dmqs-input{width:100%;margin:13px 0 8px;padding:13px 14px;border:1px solid var(--dm-border);border-radius:11px;outline:none;background:rgba(0,0,0,.2);color:#fff;font:inherit}
+#dm-quick-switcher .dmqs-input:focus{border-color:var(--dm-accent)}
+#dm-quick-switcher .dmqs-count{padding:3px 4px;color:var(--dm-muted);font-size:10px}
+#dm-quick-switcher .dmqs-results{overflow:auto;display:grid;gap:3px}
+#dm-quick-switcher .dmqs-result{padding:10px 12px;border:0;border-radius:8px;text-align:left;background:transparent;color:#e9e2f7;font:inherit;cursor:pointer}
+#dm-quick-switcher .dmqs-result:hover,#dm-quick-switcher .dmqs-result[data-selected="true"]{background:color-mix(in srgb,var(--dm-accent),transparent 82%);color:#fff}
+#dm-quick-switcher .dmqs-empty{padding:20px;text-align:center;color:var(--dm-muted)}
+#dm-quick-switcher footer{display:flex;justify-content:space-between;padding:11px 3px 0;color:var(--dm-muted);font-size:10px}
+@media(max-width:600px){#dm-quick-switcher .dmqs-dialog{margin:7vh auto 0}}
