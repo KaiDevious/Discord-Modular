@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.6.0 — Native interface update
+
+- Removed the duplicate floating navigation rail and synthetic workspace header.
+- Kept Discord's real server list, channel sidebar, channel header, message list, composer, and member panel as the primary interface.
+- Added a keyboard quick switcher with search and keyboard navigation (Ctrl+Shift+K).
+- Refined native navigation, chat, composer, and member panel styling.
+- Kept the userscript version at 0.6.0.
+
 ## 0.6.0 — Tampermonkey edition
 
 - Replaced the Chromium extension entrypoint with a single installable Tampermonkey userscript.
