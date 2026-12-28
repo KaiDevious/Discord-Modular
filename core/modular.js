@@ -1,0 +1,66 @@
+(() => {
+  "use strict";
+
+  if (window.__DISCORD_MODULAR__) return;
+
+  const state = {
+    version: "0.1.0",
+    modules: new Map(),
+    settings: {
+      enabled: true,
+      dockEnabled: true,
+      accent: "#a78bfa"
+    }
+  };
+
+  const storage = {
+    async get() {
+      if (!globalThis.chrome?.storage?.local) return {};
+      return chrome.storage.local.get("discordModularSettings");
+    },
+    async set(patch) {
+      state.settings = { ...state.settings, ...patch };
+      if (globalThis.chrome?.storage?.local) {
+        await chrome.storage.local.set({ discordModularSettings: state.settings });
+      }
+      window.dispatchEvent(new CustomEvent("discord-modular:settings", {
+        detail: { ...state.settings }
+      }));
+      return state.settings;
+    }
+  };
+
+  const api = {
+    version: state.version,
+    get settings() { return { ...state.settings }; },
+    register(id, module) {
+      if (!id || !module || state.modules.has(id)) return false;
+      state.modules.set(id, module);
+      if (typeof module.init === "function" && state.settings.enabled) {
+        try { module.init(api); } catch (error) {
+          console.error("[Discord Modular] Module init failed:", id, error);
+        }
+      }
+      return true;
+    },
+    getModule(id) { return state.modules.get(id) || null; },
+    listModules() {
+      return [...state.modules.keys()];
+    },
+    updateSettings: storage.set
+  };
+
+  Object.defineProperty(window, "__DISCORD_MODULAR__", {
+    value: api,
+    configurable: false,
+    writable: false
+  });
+
+  storage.get().then(({ discordModularSettings }) => {
+    if (discordModularSettings && typeof discordModularSettings === "object") {
+      state.settings = { ...state.settings, ...discordModularSettings };
+    }
+    document.documentElement.dataset.discordModular = state.settings.enabled ? "on" : "off";
+    window.dispatchEvent(new CustomEvent("discord-modular:ready"));
+  }).catch(error => console.warn("[Discord Modular] Settings unavailable:", error));
+})();
