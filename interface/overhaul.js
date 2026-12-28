@@ -74,6 +74,5 @@
     });
   }
 
-  if (window.__DISCORD_MODULAR__) start();
-  else window.addEventListener("discord-modular:ready", start, { once: true });
+  window.addEventListener("discord-modular:ready", start, { once: true });
 })();
