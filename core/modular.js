@@ -1,16 +1,23 @@
 (() => {
   "use strict";
-
   if (window.__DISCORD_MODULAR__) return;
 
-  const state = {
-    version: "0.1.0",
-    modules: new Map(),
-    settings: {
-      enabled: true,
-      dockEnabled: true,
-      accent: "#a78bfa"
-    }
+  const defaults = {
+    enabled: true,
+    dockEnabled: true,
+    accent: "#a78bfa",
+    background: "violet",
+    density: "comfortable"
+  };
+  const state = { version: "0.5.0", modules: new Map(), settings: { ...defaults } };
+
+  const applyTheme = () => {
+    const root = document.documentElement;
+    const accent = /^#[0-9a-f]{6}$/i.test(state.settings.accent) ? state.settings.accent : defaults.accent;
+    root.style.setProperty("--dm-accent", accent);
+    root.style.setProperty("--dm-accent-strong", accent);
+    root.dataset.dmBackground = ["violet", "midnight", "plum"].includes(state.settings.background) ? state.settings.background : "violet";
+    root.dataset.dmDensity = state.settings.density === "compact" ? "compact" : "comfortable";
   };
 
   const storage = {
@@ -23,9 +30,8 @@
       if (globalThis.chrome?.storage?.local) {
         await chrome.storage.local.set({ discordModularSettings: state.settings });
       }
-      window.dispatchEvent(new CustomEvent("discord-modular:settings", {
-        detail: { ...state.settings }
-      }));
+      applyTheme();
+      window.dispatchEvent(new CustomEvent("discord-modular:settings", { detail: { ...state.settings } }));
       return state.settings;
     }
   };
@@ -37,29 +43,21 @@
       if (!id || !module || state.modules.has(id)) return false;
       state.modules.set(id, module);
       if (typeof module.init === "function" && state.settings.enabled) {
-        try { module.init(api); } catch (error) {
-          console.error("[Discord Modular] Module init failed:", id, error);
-        }
+        try { module.init(api); } catch (error) { console.error("[Discord Modular] Module init failed:", id, error); }
       }
       return true;
     },
     getModule(id) { return state.modules.get(id) || null; },
-    listModules() {
-      return [...state.modules.keys()];
-    },
+    listModules() { return [...state.modules.keys()]; },
     updateSettings: storage.set
   };
 
-  Object.defineProperty(window, "__DISCORD_MODULAR__", {
-    value: api,
-    configurable: false,
-    writable: false
-  });
-
+  Object.defineProperty(window, "__DISCORD_MODULAR__", { value: api, configurable: false, writable: false });
   storage.get().then(({ discordModularSettings }) => {
     if (discordModularSettings && typeof discordModularSettings === "object") {
-      state.settings = { ...state.settings, ...discordModularSettings };
+      state.settings = { ...defaults, ...discordModularSettings };
     }
+    applyTheme();
     document.documentElement.dataset.discordModular = state.settings.enabled ? "on" : "off";
     window.dispatchEvent(new CustomEvent("discord-modular:ready"));
   }).catch(error => console.warn("[Discord Modular] Settings unavailable:", error));
