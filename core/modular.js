@@ -22,14 +22,15 @@
 
   const storage = {
     async get() {
-      if (!globalThis.chrome?.storage?.local) return {};
-      return chrome.storage.local.get("discordModularSettings");
+      try {
+        const saved = localStorage.getItem("discordModularSettings");
+        return saved ? { discordModularSettings: JSON.parse(saved) } : {};
+      } catch (_) { return {}; }
     },
     async set(patch) {
       state.settings = { ...state.settings, ...patch };
-      if (globalThis.chrome?.storage?.local) {
-        await chrome.storage.local.set({ discordModularSettings: state.settings });
-      }
+      try { localStorage.setItem("discordModularSettings", JSON.stringify(state.settings)); }
+      catch (error) { console.warn("[Discord Modular] Could not save settings:", error); }
       applyTheme();
       window.dispatchEvent(new CustomEvent("discord-modular:settings", { detail: { ...state.settings } }));
       return state.settings;
