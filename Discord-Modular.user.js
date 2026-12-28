@@ -377,7 +377,7 @@
     node.getAttribute("aria-label")||node.getAttribute("data-dnd-name")||
     node.getAttribute("title")||node.querySelector("[class*='name']")?.textContent||
     node.textContent||""
-  ).replace(/\\s+/g," ").trim();
+  ).replace(/\s+/g," ").trim();
   function collect(){
     const selectors=[
       '[data-list-id="guildsnav"] [role="button"]','[data-list-id="guildsnav"] a',
