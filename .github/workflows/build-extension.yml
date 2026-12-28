@@ -3,6 +3,8 @@ name: Build Extension ZIP
 on:
   workflow_dispatch:
   push:
+    branches: [main]
+  push:
     tags:
       - "v*"
 
