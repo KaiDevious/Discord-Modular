@@ -1,13 +1,19 @@
 # Changelog
 
+## 0.6.0 — Tampermonkey edition
+
+- Replaced the Chromium extension entrypoint with a single installable Tampermonkey userscript.
+- Removed the extension manifest, popup, and ZIP packaging workflow.
+- Moved settings persistence to browser localStorage.
+- Kept the modular source files and theme styles organized in the repository.
+- Added userscript update and download URLs.
+
 ## 0.5.0 — Modular Theme Studio
 
 - Added live accent-color customization.
 - Added Violet Glass, Midnight, and Deep Plum background presets.
 - Added Compact and Comfortable layout density settings.
 - Theme settings persist locally and restore on page load.
-- Updated the runtime version and extension manifest.
-- Added a GitHub Actions workflow to package the extension as a ZIP artifact.
 
 ## 0.4.0 — Server experience
 
@@ -30,4 +36,4 @@
 
 ## 0.1.0 — Foundation
 
-- Created the Manifest V3 extension structure, runtime, module registry, persistent settings, and control dock.
+- Created the runtime, module registry, persistent settings, and control dock.
