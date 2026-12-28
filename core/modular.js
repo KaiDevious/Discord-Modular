@@ -9,7 +9,7 @@
     background: "violet",
     density: "comfortable"
   };
-  const state = { version: "0.5.0", modules: new Map(), settings: { ...defaults } };
+  const state = { version: "0.6.0", modules: new Map(), settings: { ...defaults } };
 
   const applyTheme = () => {
     const root = document.documentElement;
