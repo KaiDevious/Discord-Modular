@@ -5,7 +5,8 @@ A Tampermonkey userscript that gives Discord Web a customizable, modular interfa
 ## Current release: 0.6.0 — Tampermonkey edition
 
 - Tampermonkey userscript for Discord Web
-- Modular navigation rail, chat workspace, and server experience
+- Native Discord server, channel, chat, composer, and member layout enhancements
+- Quick Switcher: press Ctrl+Shift+K to search visible servers and channels
 - Floating control center with enable and dock toggles
 - Theme Studio with live accent color, three background presets, and compact/comfortable density
 - Settings saved locally in your browser using localStorage
